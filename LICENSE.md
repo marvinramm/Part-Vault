@@ -1,4 +1,4 @@
-Required Notice: Copyright (c) 2027 Marvin Ramm (https://github.com/marvinramm/Part-Vault-SolidCraft-Plugin)
+Required Notice: Copyright (c) 2027 Marvin Ramm (https://github.com/marvinramm/Part-Vault)
 
 Commercial use requires a separate agreement with the licensor. See COMMERCIAL.md.
 

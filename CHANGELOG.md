@@ -2,6 +2,11 @@
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2027-01-01
+
+### Added
+- The zip contains the licence and the notices of the software compiled into the plugin.
+
 ## [0.1.0] - 2027-01-01
 
 ### Added

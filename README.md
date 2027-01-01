@@ -27,7 +27,7 @@ The preview pictures on the left are SolidCraft's own **Parts library**. Point i
 
 ## Installing
 
-1. Download `part-vault-<version>.zip` from the [releases](https://github.com/marvinramm/Part-Vault-SolidCraft-Plugin/releases), or [build it](#building).
+1. Download `part-vault-<version>.zip` from the [releases](https://github.com/marvinramm/Part-Vault/releases), or [build it](#building).
 2. In SolidCraft open **Preferences › Plugins › Install plugin…** and choose the zip.
 3. Choose your workspace folder, the folder with your designs, and confirm with **Install**.
 4. Open the panels with **Part Vault › Parts and versions** in the Model tab.
@@ -85,6 +85,6 @@ tools/render/   Blender scene of the pictures above
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md): free for private and other noncommercial use. For commercial use see [COMMERCIAL.md](COMMERCIAL.md). The interface in `wit/` is SolidCraft's, under Apache 2.0.
+[PolyForm Noncommercial 1.0.0](LICENSE.md): free for private and other noncommercial use. For commercial use see [COMMERCIAL.md](COMMERCIAL.md). The interface in `wit/` is SolidCraft's, under Apache 2.0. The software compiled into the plugin is listed in [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt).
 
 Part Vault is an independent project and not affiliated with the makers of SolidCraft.

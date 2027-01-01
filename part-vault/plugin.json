@@ -1,10 +1,10 @@
 {
   "id": "part-vault",
   "name": "Part Vault",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Versions of your designs and a list of parts in a docked panel, and a label on the model that follows part number and version.",
   "updates": {
-    "github": "marvinramm/Part-Vault-SolidCraft-Plugin"
+    "github": "marvinramm/Part-Vault"
   },
   "min_host_version": "0.79.0",
   "capabilities": [

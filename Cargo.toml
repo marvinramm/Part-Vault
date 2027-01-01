@@ -1,9 +1,9 @@
 [package]
 name = "part-vault"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license-file = "LICENSE.md"
-repository = "https://github.com/marvinramm/Part-Vault-SolidCraft-Plugin"
+repository = "https://github.com/marvinramm/Part-Vault"
 description = "Versions, a parts list and parametric 3D labels for SolidCraft"
 
 [lib]
