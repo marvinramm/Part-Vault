@@ -1,0 +1,42 @@
+{
+ "entry": "restore",
+ "params": {
+  "design_file": "frame/bracket.sc",
+  "row": "v1"
+ },
+ "grants": {
+  "command_groups": [
+   "file",
+   "doc"
+  ],
+  "folders": [
+   {
+    "name": "workspace",
+    "read": true,
+    "write": true,
+    "from": "fixtures/two"
+   }
+  ]
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "restored": 1,
+    "versions": [
+     {
+      "n": 1
+     },
+     {
+      "n": 2
+     }
+    ]
+   }
+  },
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 24000
+   }
+  }
+ }
+}

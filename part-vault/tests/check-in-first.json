@@ -1,0 +1,21 @@
+{
+ "entry": "check-in",
+ "params": {
+  "comment": "First",
+  "design_file": "frame/bracket.sc"
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "version": 1,
+    "file": "frame/versions/bracket_v001.sc",
+    "label": "bracket_v001"
+   }
+  },
+  "files": [
+   "workspace/frame/versions/bracket_v001.sc",
+   "workspace/frame/versions/bracket.json",
+   "workspace/_part-vault/c1/computer.json"
+  ]
+ }
+}

@@ -1,0 +1,25 @@
+{
+ "entry": "restore",
+ "params": {
+  "design_file": "frame/bracket.sc",
+  "row": "v7"
+ },
+ "grants": {
+  "command_groups": [
+   "file",
+   "doc"
+  ],
+  "folders": [
+   {
+    "name": "workspace",
+    "read": true,
+    "write": true,
+    "from": "fixtures/two"
+   }
+  ]
+ },
+ "expect": {
+  "error": "unsupported",
+  "message": "v7 is not"
+ }
+}

@@ -1,0 +1,528 @@
+{
+  "id": "part-vault",
+  "name": "Part Vault",
+  "version": "0.1.0",
+  "description": "Versions of your designs and a list of parts in a docked panel, and a label on the model that follows part number and version.",
+  "updates": {
+    "github": "marvinramm/Part-Vault-SolidCraft-Plugin"
+  },
+  "min_host_version": "0.79.0",
+  "capabilities": [
+    "commands@0.2",
+    "ui@0.1",
+    "forms@0.1",
+    "dialog@0.1",
+    "design@0.1",
+    "storage@0.1",
+    "user-storage@0.1"
+  ],
+  "runtime": {
+    "module": "part-vault.wasm",
+    "data_format": 1,
+    "commands": [
+      "doc.info",
+      "doc.open",
+      "doc.recovery_list",
+      "document.inspect",
+      "document.metadata.set",
+      "storage.get",
+      "storage.set",
+      "parameters.add",
+      "parameters.change",
+      "sketch.create",
+      "sketch.text",
+      "sketch.finish",
+      "solid.extrude",
+      "file.save",
+      "file.copy",
+      "edit.checkpoint",
+      "edit.restore_checkpoint",
+      "file.locks",
+      "component.rename"
+    ],
+    "permissions": {
+      "command_groups": [
+        "file",
+        "doc"
+      ],
+      "files": [
+        {
+          "name": "workspace",
+          "read": true,
+          "write": true
+        }
+      ],
+      "clock": true
+    },
+    "listeners": [
+      {
+        "entry": "follow",
+        "on": [
+          "design.changed"
+        ]
+      }
+    ],
+    "entries": [
+      {
+        "name": "open-panel",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {},
+          "x-solidcraft-dialog": false,
+          "title": "Parts and versions"
+        },
+        "slots": [
+          {
+            "kind": "menu",
+            "name": "Part Vault",
+            "label": "Parts and versions"
+          }
+        ]
+      },
+      {
+        "name": "check-in",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-solidcraft-preview": false,
+          "properties": {
+            "comment": {
+              "type": "string",
+              "title": "What changed?",
+              "default": "",
+              "maxLength": 300
+            },
+            "anyway": {
+              "type": "boolean",
+              "title": "Check in anyway",
+              "default": false,
+              "description": "Also when another computer checked in a version that is not part of the design you have open."
+            }
+          },
+          "title": "Check in",
+          "x-solidcraft-field-order": "declared"
+        },
+        "slots": [
+          {
+            "kind": "menu",
+            "name": "Part Vault",
+            "label": "Check in"
+          }
+        ]
+      },
+      {
+        "name": "label",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-solidcraft-field-order": "declared",
+          "required": [
+            "face"
+          ],
+          "properties": {
+            "face": {
+              "type": "array",
+              "title": "Face",
+              "description": "Click the flat face where the middle of the label goes",
+              "minItems": 1,
+              "maxItems": 1,
+              "x-solidcraft-selection": {
+                "version": 1,
+                "accept": [
+                  "face"
+                ]
+              }
+            },
+            "part_number": {
+              "type": "string",
+              "title": "Part number",
+              "default": "",
+              "maxLength": 120,
+              "description": "The design's own part number, as under Design Properties."
+            },
+            "template": {
+              "type": "string",
+              "title": "Label template",
+              "default": "{part_number}_v{version:3}",
+              "maxLength": 200,
+              "description": "Words and any of {part_number} {version} {name} {revision} {project} {author} {date}. {version:3} writes 001."
+            },
+            "mode": {
+              "type": "string",
+              "title": "Style",
+              "default": "engrave",
+              "oneOf": [
+                {
+                  "const": "engrave",
+                  "title": "Engraved"
+                },
+                {
+                  "const": "emboss",
+                  "title": "Raised"
+                }
+              ]
+            },
+            "height": {
+              "type": "number",
+              "title": "Letter height",
+              "unit": "mm",
+              "default": 5,
+              "minimum": 0.5,
+              "maximum": 500
+            },
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "unit": "mm",
+              "default": 0.4,
+              "minimum": 0.01,
+              "maximum": 100
+            },
+            "dx": {
+              "type": "number",
+              "title": "Move right",
+              "unit": "mm",
+              "default": 0
+            },
+            "dy": {
+              "type": "number",
+              "title": "Move up",
+              "unit": "mm",
+              "default": 0
+            },
+            "angle": {
+              "type": "number",
+              "title": "Turn",
+              "unit": "deg",
+              "default": 0,
+              "minimum": -360,
+              "maximum": 360
+            },
+            "bold": {
+              "type": "boolean",
+              "title": "Bold",
+              "default": false
+            },
+            "font": {
+              "type": "string",
+              "title": "Font",
+              "default": "",
+              "description": "An installed font. Empty is the built-in Liberation Sans."
+            }
+          },
+          "title": "Add label"
+        },
+        "dialog_hook": true,
+        "slots": [
+          {
+            "kind": "menu",
+            "name": "Part Vault",
+            "label": "Add label"
+          }
+        ]
+      },
+      {
+        "name": "settings",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "x-solidcraft-field-order": "declared",
+          "properties": {
+            "part_number": {
+              "type": "string",
+              "title": "Part number",
+              "default": "",
+              "maxLength": 120,
+              "description": "The design's own part number, as under Design Properties."
+            },
+            "template": {
+              "type": "string",
+              "title": "Label template",
+              "default": "{part_number}_v{version:3}",
+              "maxLength": 200,
+              "description": "Words and any of {part_number} {version} {name} {revision} {project} {author} {date}. {version:3} writes 001."
+            },
+            "version": {
+              "type": "integer",
+              "title": "Version on the model",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 999999,
+              "description": "Counts up by itself at each check in. A higher number here is used for the next one."
+            },
+            "computer": {
+              "type": "string",
+              "title": "This computer",
+              "default": "",
+              "maxLength": 60,
+              "description": "Written beside each version you check in here. Kept on this computer, not in the design."
+            }
+          },
+          "title": "Settings"
+        },
+        "dialog_hook": true,
+        "slots": [
+          {
+            "kind": "menu",
+            "name": "Part Vault",
+            "label": "Settings"
+          }
+        ]
+      },
+      {
+        "name": "refresh",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {}
+        }
+      },
+      {
+        "name": "follow",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {}
+        },
+        "host_ui": false
+      },
+      {
+        "name": "ask-check-in",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {}
+        }
+      },
+      {
+        "name": "ask-label",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {}
+        }
+      },
+      {
+        "name": "ask-settings",
+        "effect": "read",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {}
+        }
+      },
+      {
+        "name": "restore",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {}
+        }
+      }
+    ],
+    "ribbon_groups": [
+      {
+        "label": "Part Vault",
+        "entries": [
+          "open-panel",
+          "check-in",
+          "-",
+          "label",
+          "settings"
+        ]
+      }
+    ],
+    "ui": {
+      "ui_version": 1,
+      "workspaces": [],
+      "panels": [
+        {
+          "id": "parts",
+          "title": "Parts",
+          "zones": [
+            "left",
+            "right",
+            "bottom"
+          ],
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "group": [
+                    1,
+                    2
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Refresh",
+                      "icon": null,
+                      "entry": "refresh"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/parts",
+                    "row_id": "id",
+                    "columns": [
+                      {
+                        "key": "name",
+                        "label": "Part",
+                        "unit": null
+                      },
+                      {
+                        "key": "number",
+                        "label": "Number",
+                        "unit": null
+                      },
+                      {
+                        "key": "version",
+                        "label": "Version",
+                        "unit": null
+                      }
+                    ],
+                    "select": "none",
+                    "on_select": null,
+                    "on_edit": null
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "versions",
+          "title": "Versions",
+          "zones": [
+            "left",
+            "right",
+            "bottom"
+          ],
+          "layout": {
+            "root": 0,
+            "nodes": [
+              {
+                "widget": {
+                  "group": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Check in",
+                      "icon": null,
+                      "entry": "ask-check-in"
+                    },
+                    {
+                      "label": "Restore",
+                      "icon": null,
+                      "entry": "restore"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "toolbar": [
+                    {
+                      "label": "Add label",
+                      "icon": null,
+                      "entry": "ask-label"
+                    },
+                    {
+                      "label": "Settings",
+                      "icon": null,
+                      "entry": "ask-settings"
+                    },
+                    {
+                      "label": "Refresh",
+                      "icon": null,
+                      "entry": "refresh"
+                    }
+                  ]
+                }
+              },
+              {
+                "widget": {
+                  "split": {
+                    "vertical": true,
+                    "first": 4,
+                    "second": 5
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "item-list": {
+                    "bind": "/design",
+                    "on_select": null
+                  }
+                }
+              },
+              {
+                "widget": {
+                  "table": {
+                    "bind": "/versions",
+                    "row_id": "id",
+                    "columns": [
+                      {
+                        "key": "version",
+                        "label": "Version",
+                        "unit": null
+                      },
+                      {
+                        "key": "saved",
+                        "label": "Saved",
+                        "unit": null
+                      },
+                      {
+                        "key": "comment",
+                        "label": "Comment",
+                        "unit": null
+                      },
+                      {
+                        "key": "by",
+                        "label": "By",
+                        "unit": null
+                      }
+                    ],
+                    "select": "single",
+                    "on_select": null,
+                    "on_edit": null
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "limits": {
+      "fuel": 2000000000,
+      "memory_mib": 32,
+      "deadline_ms": 20000
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+ "entry": "label",
+ "design": "plate.sc",
+ "params": {
+  "face": [
+   {
+    "type": "face",
+    "body": "Plate",
+    "index": 0,
+    "point": [
+     40,
+     15,
+     10
+    ]
+   }
+  ],
+  "template": "{nummer}"
+ },
+ "expect": {
+  "error": "invalid_input",
+  "message": "{part_number}"
+ }
+}

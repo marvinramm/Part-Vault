@@ -1,0 +1,10 @@
+{
+ "entry": "label",
+ "design": "plate.sc",
+ "params": {
+  "face": []
+ },
+ "expect": {
+  "error": "invalid_input"
+ }
+}

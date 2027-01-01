@@ -1,0 +1,31 @@
+{
+ "entry": "check-in",
+ "params": {
+  "design_file": "frame/bracket.sc",
+  "anyway": true
+ },
+ "grants": {
+  "command_groups": [
+   "file",
+   "doc"
+  ],
+  "folders": [
+   {
+    "name": "workspace",
+    "read": true,
+    "write": true,
+    "from": "fixtures/one"
+   }
+  ]
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "version": 2
+   }
+  },
+  "files": [
+   "workspace/frame/versions/bracket_v002.sc"
+  ]
+ }
+}

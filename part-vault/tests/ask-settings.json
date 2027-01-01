@@ -1,0 +1,7 @@
+{
+ "entry": "ask-settings",
+ "expect": {
+  "error": "any",
+  "message": "requires the app form"
+ }
+}

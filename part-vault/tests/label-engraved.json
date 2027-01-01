@@ -1,0 +1,33 @@
+{
+ "entry": "label",
+ "design": "plate.sc",
+ "params": {
+  "face": [
+   {
+    "type": "face",
+    "body": "Plate",
+    "index": 0,
+    "point": [
+     40,
+     15,
+     10
+    ]
+   }
+  ],
+  "part_number": "BR-100",
+  "depth": 0.6
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "label": "BR-100_v001"
+   }
+  },
+  "model": {
+   "body_count": 1,
+   "total": {
+    "volume_mm3": 23960.032220249937
+   }
+  }
+ }
+}

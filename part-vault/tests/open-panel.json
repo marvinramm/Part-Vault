@@ -1,0 +1,11 @@
+{
+ "entry": "open-panel",
+ "design": "plate.sc",
+ "expect": {
+  "reply": {
+   "result": {
+    "parts": 0
+   }
+  }
+ }
+}

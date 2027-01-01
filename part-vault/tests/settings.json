@@ -1,0 +1,15 @@
+{
+ "entry": "settings",
+ "design": "plate.sc",
+ "params": {
+  "part_number": "X 1",
+  "version": 12
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "label": "X 1_v012"
+   }
+  }
+ }
+}

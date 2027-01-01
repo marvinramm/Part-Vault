@@ -1,0 +1,7 @@
+{
+ "entry": "ask-check-in",
+ "expect": {
+  "error": "any",
+  "message": "requires the app form"
+ }
+}

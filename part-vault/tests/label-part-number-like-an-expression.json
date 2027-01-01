@@ -1,0 +1,26 @@
+{
+ "entry": "label",
+ "design": "plate.sc",
+ "params": {
+  "face": [
+   {
+    "type": "face",
+    "body": "Plate",
+    "index": 0,
+    "point": [
+     40,
+     15,
+     10
+    ]
+   }
+  ],
+  "part_number": "PV_Version + '1'"
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "label": "PV_Version + '1'_v001"
+   }
+  }
+ }
+}

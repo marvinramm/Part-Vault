@@ -1,0 +1,20 @@
+[package]
+name = "part-vault"
+version = "0.1.0"
+edition = "2024"
+license-file = "LICENSE.md"
+repository = "https://github.com/marvinramm/Part-Vault-SolidCraft-Plugin"
+description = "Versions, a parts list and parametric 3D labels for SolidCraft"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wit-bindgen = "0.63"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

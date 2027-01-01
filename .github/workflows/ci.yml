@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  SOLIDCRAFT: "0.79.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-tools
+      - name: SolidCraft command line
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "v$SOLIDCRAFT" -R tangency-labs/solidcraft -p "solidcraft-cli-$SOLIDCRAFT-linux-x86_64.tar.gz"
+          tar xzf solidcraft-cli-*.tar.gz -C "$RUNNER_TEMP"
+          echo "SOLIDCRAFT_CLI=$(find "$RUNNER_TEMP" -name solidcraft-cli -type f)" >> "$GITHUB_ENV"
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-vault
+          path: dist/*.zip

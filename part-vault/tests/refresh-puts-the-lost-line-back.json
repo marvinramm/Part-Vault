@@ -1,0 +1,36 @@
+{
+ "entry": "refresh",
+ "params": {
+  "design_file": "frame/bracket.sc"
+ },
+ "grants": {
+  "command_groups": [
+   "file",
+   "doc"
+  ],
+  "folders": [
+   {
+    "name": "workspace",
+    "read": true,
+    "write": true,
+    "from": "fixtures/one"
+   }
+  ]
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "parts": ["frame/bracket.sc"],
+    "versions": [
+     {
+      "n": 1,
+      "by": "Werkstatt"
+     }
+    ]
+   }
+  },
+  "files": [
+   "workspace/_part-vault/c1/computer.json"
+  ]
+ }
+}

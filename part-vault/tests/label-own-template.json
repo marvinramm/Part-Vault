@@ -1,0 +1,27 @@
+{
+ "entry": "label",
+ "design": "plate.sc",
+ "params": {
+  "face": [
+   {
+    "type": "face",
+    "body": "Plate",
+    "index": 0,
+    "point": [
+     40,
+     15,
+     10
+    ]
+   }
+  ],
+  "part_number": "BR-100",
+  "template": "{name}/{part_number} V{version}"
+ },
+ "expect": {
+  "reply": {
+   "result": {
+    "label": "plate/BR-100 V1"
+   }
+  }
+ }
+}

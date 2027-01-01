@@ -1,0 +1,24 @@
+{
+ "entry": "restore",
+ "params": {
+  "design_file": "frame/bracket.sc"
+ },
+ "grants": {
+  "command_groups": [
+   "file",
+   "doc"
+  ],
+  "folders": [
+   {
+    "name": "workspace",
+    "read": true,
+    "write": true,
+    "from": "fixtures/two"
+   }
+  ]
+ },
+ "expect": {
+  "error": "unsupported",
+  "message": "Pick a version"
+ }
+}
