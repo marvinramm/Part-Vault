@@ -85,9 +85,9 @@ pub fn computer(slot: u32) -> String {
     format!("{OWN}/c{slot}")
 }
 
-/// The folder that stands for a version number being taken, for the design at `working`.
-pub fn claim(working: &str, version: u32) -> String {
-    format!("{OWN}/numbers/{}/v{version:03}", working.strip_suffix(".sc").unwrap_or(working))
+/// The folder that says computer `slot` is taking this version number of the design at `working`.
+pub fn claim(working: &str, version: u32, slot: u32) -> String {
+    format!("{OWN}/numbers/{}/v{version:03}/c{slot}", working.strip_suffix(".sc").unwrap_or(working))
 }
 
 /// The folder a file is in, empty for the workspace itself.
@@ -147,7 +147,7 @@ mod tests {
         assert_eq!(stem("frame/bracket.sc"), "bracket");
         assert_eq!(history_file("frame/bracket.sc"), "frame/versions/bracket.json");
         assert_eq!(computer(2), "_part-vault/c2");
-        assert_eq!(claim("frame/bracket.sc", 3), "_part-vault/numbers/frame/bracket/v003");
+        assert_eq!(claim("frame/bracket.sc", 3, 2), "_part-vault/numbers/frame/bracket/v003/c2");
     }
 
     #[test]

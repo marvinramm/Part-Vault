@@ -1,0 +1,24 @@
+{
+ "entry": "check-in",
+ "params": {
+  "design_file": "frame/bracket.sc"
+ },
+ "grants": {
+  "command_groups": [
+   "file",
+   "doc"
+  ],
+  "folders": [
+   {
+    "name": "workspace",
+    "read": true,
+    "write": true,
+    "from": "fixtures/claimed"
+   }
+  ]
+ },
+ "expect": {
+  "error": "unsupported",
+  "message": "right now"
+ }
+}

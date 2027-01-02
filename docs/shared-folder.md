@@ -6,14 +6,14 @@ The workspace is an ordinary folder. It can be an SMB share of a NAS or a Window
 
 1. Mount the share on each computer, so that it is a folder or a drive there.
 2. Install the plugin on each computer and choose that folder as the workspace.
-3. Under **Settings** give each computer a name. It is written beside the versions checked in there.
+3. With a design from the workspace open, give each computer a name under **Settings**, one computer after the other. It is written beside the versions checked in there, and it tells the computers apart. Do this before the first check in.
 
 ## When two computers work at once
 
 | What happens | What Part Vault does |
 |---|---|
 | Both check in different parts | Both go through. Each computer writes a parts list of its own, and the panel shows them as one. |
-| Both check in the same part at the same moment | One gets the number. The other is refused and nothing is overwritten. |
+| Both check in the same part at the same moment | At most one gets the number. The others are refused and nothing is overwritten. When both are refused, check in again. |
 | The other computer checked in a version you do not have | Your check in is refused and names the version and the computer. Tick **Check in anyway** to put yours on top. |
 | Both have the same design open | SolidCraft itself warns about this when you open the file, with a lock file beside it. |
 
@@ -33,12 +33,12 @@ Enclosure/
     Cover_v002.sc
     Cover.json                numbers, dates, comments
 _part-vault/
-  c1/ c2/ ...                 one folder per computer: its parts list and a work file
-  numbers/                    which version numbers are taken
+  c1/ c2/ ...                 one folder per computer with its parts list
+  numbers/                    which version numbers are taken, and by which computer
 ```
 
 The versions open without the plugin. Keep a `versions` folder beside its designs when you move them.
 
 ## Tested
 
-With a Samba server and two separate SMB 3.1.1 mounts on Linux: simultaneous check ins of the same part and of different parts. Windows, macOS and sync services such as Nextcloud or OneDrive are not tested. A sync service does not take numbers at once on all computers, so use a mounted share when several people check in.
+With a Samba server and two computers checking in the same part at the same moment, on Linux: as SMB 3.1.1 mounts, and as a share opened in GNOME Files (`tools/test-share.sh`), and one computer each way. Windows, macOS and sync services such as Nextcloud or OneDrive are not tested. A sync service does not take numbers at once on all computers, so use a mounted share when several people check in.

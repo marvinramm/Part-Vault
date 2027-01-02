@@ -2,6 +2,11 @@
 //! not lock a file, so no list is written by two of them: each computer has its own list of the
 //! parts it checked in (`_part-vault/c1/computer.json`), and the panel shows all of them as one. A
 //! part's versions (`versions/bracket.json`) are written by whoever holds the newest number.
+//!
+//! A number is taken with claims: a computer makes a folder of its own for it, then looks for the
+//! others'. Of two at the same moment at least one sees the other and gives up, whatever the share
+//! can lock. It has to be a folder: SolidCraft writes a plugin's files only when its run ends, but
+//! makes their folders at once, and removes them again when the run fails.
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 

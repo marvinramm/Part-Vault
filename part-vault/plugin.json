@@ -1,7 +1,7 @@
 {
   "id": "part-vault",
   "name": "Part Vault",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Versions of your designs and a list of parts in a docked panel, and a label on the model that follows part number and version.",
   "updates": {
     "github": "marvinramm/Part-Vault"

@@ -21,6 +21,8 @@ const VERSIONS: &str = "versions";
 const GRANT: &str = "workspace";
 /// Computers looked for past a gap: a folder without a list is a computer that was interrupted.
 const GAP: u32 = 3;
+/// The note in each folder the plugin makes.
+const NOTE: &str = "README.txt";
 /// This computer's name in the user's settings: SolidCraft does not tell a plugin.
 const COMPUTER: &str = "computer";
 /// A random number that tells this computer's list from the others.
@@ -276,16 +278,16 @@ fn check_in(params: &Value) -> Reply {
 /// number and history; nothing else about it changes.
 fn store(design: &Design, working: &str, before: &[Version], n: u32, comment: String) -> Result<Version, PluginError> {
     let file = paths::version_file(working, n);
-    let taken = || PluginError::Unsupported(format!("{file} is there already: another computer has just checked in. Choose Refresh and look at it first. If it is not listed then, a check in was interrupted: set a higher version in Settings"));
-    // Before the number is taken: this may end the run, when two computers are new at the same moment.
-    let work = format!("{}/work.sc", paths::computer(my_slot()?));
-    let claim = paths::claim(working, n);
-    if folder_exists(&claim)? || exists(&file)? {
-        return Err(taken());
-    }
-    // The server makes a folder once: of two computers at the same moment, the other one's run
-    // ends here. Copying a file without replacing one is not that strict on a network share.
+    let slot = my_slot()?;
+    let claim = paths::claim(working, n, slot);
     write_note(&claim)?;
+    // Only now, with the claim on the share: whoever comes later sees it. Giving up removes it.
+    if claimed_by_another(working, n, slot)? {
+        return Err(PluginError::Unsupported("Another computer is checking in this part right now. Choose Refresh in a moment and look at its version first. If none is, a check in was interrupted: set a higher version in Settings".into()));
+    }
+    if exists(&file)? {
+        return Err(PluginError::Unsupported(format!("{file} is there already: another computer has just checked in. Choose Refresh and look at it first. If it is not listed then, set a higher version in Settings")));
+    }
     let saved = now();
     let words = design.words(&saved);
     let version = Version { n, label: plain(design, &words, n)?, saved, by: computer(), comment };
@@ -294,14 +296,10 @@ fn store(design: &Design, working: &str, before: &[Version], n: u32, comment: St
     design.set_parameters(&words, n)?;
     keep(&Kept { path: working.into(), template: design.kept.template.clone(), versions: vault::merge(before, &mine) })?;
 
-    // Written to this computer's work file first, as a copy never replaces a file and a save does.
     write_note(paths::folder(&file))?;
-    save_copy(&work)?;
-    if let Err(error) = run("file.copy", json!({"path": granted(&work), "destination": granted(&file)})) {
-        return Err(if exists(&file)? { taken() } else { error });
-    }
+    save_copy(&file)?;
 
-    let versions = vault::merge(before, &mine);
+    let versions = vault::merge(&vault::merge(&read_history(working)?, before), &mine);
     write_list(&paths::history_file(working), &History { versions: versions.clone(), ..History::default() })?;
     let mut parts = all_parts()?;
     let mut lines = vec![design.part(working, &version)];
@@ -332,7 +330,7 @@ fn restore(params: &Value) -> Reply {
         return Err(PluginError::Unsupported(format!("v{n} is not in the list any more. Choose Refresh")));
     };
     run("doc.open", json!({"path": granted(&paths::version_file(&place.working, n))}))?;
-    // A stored version is named after the work file it was first written to.
+    // A stored version is named after its own file.
     run("component.rename", json!({"component": 0, "name": paths::stem(&place.working)}))?;
     // The old version knows only what was there before it.
     keep(&Kept { path: place.working.clone(), template: kept()?.template, versions: versions.clone() })?;
@@ -351,6 +349,9 @@ fn settings(params: &Value) -> Reply {
     let label = plain(&design, &words, n)?;
     design.set_parameters(&words, n)?;
     keep(&design.kept)?;
+    // Registers this computer in the workspace. Two doing that in the same moment, in their first
+    // check ins, would take each other for one. Without a workspace folder there is nothing to do.
+    let _ = my_slot();
     if let Some(name) = params["computer"].as_str().map(one_line).filter(|name| *name != computer()) {
         user_storage::set(COMPUTER, &json!(name).to_string())?;
     }
@@ -580,18 +581,31 @@ fn read_history(working: &str) -> Result<Vec<Version>, PluginError> {
     read_list::<History>(&paths::history_file(working)).map(|h| h.versions)
 }
 
+fn read_file(file: &str) -> Result<Option<Vec<u8>>, PluginError> {
+    match files::read_file(GRANT, file) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(PluginError::InvalidInput(f)) if f.reason == "no such file" => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+/// Writes a file and the folders it is in. That fails when another computer makes the same folder
+/// at the same moment; the second time it is there.
+fn write_file(file: &str, bytes: &[u8]) -> Result<(), PluginError> {
+    files::write_file(GRANT, file, bytes).or_else(|_| files::write_file(GRANT, file, bytes))
+}
+
 /// One of the lists, empty when its file is not there yet.
 fn read_list<T: DeserializeOwned + Default>(file: &str) -> Result<T, PluginError> {
-    match files::read_file(GRANT, file) {
-        Ok(bytes) => vault::parse(&bytes, file).map_err(PluginError::Unsupported),
-        Err(PluginError::InvalidInput(f)) if f.reason == "no such file" => Ok(T::default()),
-        Err(e) => Err(e),
+    match read_file(file)? {
+        Some(bytes) => vault::parse(&bytes, file).map_err(PluginError::Unsupported),
+        None => Ok(T::default()),
     }
 }
 
 fn write_list<T: Serialize>(file: &str, list: &T) -> Result<(), PluginError> {
     let text = serde_json::to_string_pretty(list).map_err(|e| invalid(file, e))?;
-    files::write_file(GRANT, file, text.as_bytes())
+    write_file(file, text.as_bytes())
 }
 
 /// Every computer's list as one.
@@ -634,8 +648,7 @@ fn my_slot() -> Result<u32, PluginError> {
         if list.computer == token {
             return Ok(slot);
         }
-        if list.computer.is_empty() && !folder_exists(&paths::computer(slot))? {
-            write_note(&paths::computer(slot))?;
+        if list.computer.is_empty() {
             write_list(&list_of(slot), &Parts { computer: token, ..Parts::default() })?;
             return Ok(slot);
         }
@@ -643,10 +656,21 @@ fn my_slot() -> Result<u32, PluginError> {
     }
 }
 
-/// A note in `folder`. Writing it makes the folder, which `file.save` needs, and fails when another
-/// computer makes the same one at the same moment.
-fn write_note(folder: &str) -> Result<(), PluginError> {
-    files::write_file(GRANT, &format!("{folder}/README.txt"), b"Written by the Part Vault plugin for SolidCraft.\nVersions are ordinary design files. Keep a versions folder beside the designs it belongs to.\n")
+/// Whether another computer is in the middle of taking number `n`. One that is done has left its
+/// note in the folder, and then the version's file says more.
+fn claimed_by_another(working: &str, n: u32, mine: u32) -> Result<bool, PluginError> {
+    let (mut slot, mut last) = (1, mine);
+    while slot <= last + GAP {
+        let claim = paths::claim(working, n, slot);
+        if slot != mine && folder_exists(&claim)? && read_file(&format!("{claim}/{NOTE}"))?.is_none() {
+            return Ok(true);
+        }
+        if !read_list::<Parts>(&list_of(slot))?.computer.is_empty() {
+            last = last.max(slot);
+        }
+        slot += 1;
+    }
+    Ok(false)
 }
 
 fn folder_exists(folder: &str) -> Result<bool, PluginError> {
@@ -655,6 +679,11 @@ fn folder_exists(folder: &str) -> Result<bool, PluginError> {
         Err(PluginError::CommandFailed(f)) if missing(&f.reason) => Ok(false),
         Err(e) => Err(e),
     }
+}
+
+/// A note in `folder`. Writing it makes the folder, which `file.save` needs.
+fn write_note(folder: &str) -> Result<(), PluginError> {
+    write_file(&format!("{folder}/{NOTE}"), b"Written by the Part Vault plugin for SolidCraft.\nVersions are ordinary design files. Keep a versions folder beside the designs it belongs to.\n")
 }
 
 /// ENOENT, or Windows' ERROR_FILE_NOT_FOUND and ERROR_PATH_NOT_FOUND, or the app's own words.
@@ -666,8 +695,8 @@ fn missing(reason: &str) -> bool {
 /// (Reading it instead would end the run for any design over 1 MiB.)
 fn exists(path: &str) -> Result<bool, PluginError> {
     match commands::run("file.copy", &json!({"path": granted(path), "destination": granted(path)}).to_string()) {
-        // EEXIST, or Windows' ERROR_FILE_EXISTS and ERROR_ALREADY_EXISTS.
-        Err(PluginError::CommandFailed(f)) => Ok(["(os error 17)", "(os error 80)", "(os error 183)"].iter().any(|e| f.reason.contains(e))),
+        // Anything else is a file that is there: what a system says about it differs.
+        Err(PluginError::CommandFailed(f)) => Ok(!missing(&f.reason)),
         Err(e) => Err(e),
         Ok(_) => Ok(true),
     }
@@ -688,12 +717,16 @@ fn granted(path: &str) -> String {
 // ---- Small things ----
 
 fn now() -> String {
+    time::stamp(seconds())
+}
+
+fn seconds() -> u64 {
     // Seconds, milliseconds or nanoseconds: only seconds are this small.
     let mut seconds = clock::now();
     while seconds > 100_000_000_000 {
         seconds /= 1000;
     }
-    time::stamp(seconds)
+    seconds
 }
 
 /// The host's design revision is a random number, the only one a plugin gets: two computers that
